@@ -4,7 +4,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-v18+-green.svg)](https://nodejs.org/)
 [![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
 [![React Native](https://img.shields.io/badge/React%20Native-Latest-61dafb.svg)](https://reactnative.dev/)
-[![Status](https://img.shields.io/badge/Status-Production%20Ready-brightgreen.svg)](#deployment-checklist)
+[![Status](https://img.shields.io/badge/Status-Under%20Deployment-orange.svg)](#deployment-checklist)
 
 ## 📋 Overview
 
@@ -500,9 +500,9 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## 👨‍💼 Author
 
-**Created by:** [Your Name/Organization]  
+**Created by:** Shivang Tiwari  
 **Last Updated:** March 20, 2026  
-**Status:** Production Ready ✅
+**Status:** Still under deployment 🚀
 
 ---
 
