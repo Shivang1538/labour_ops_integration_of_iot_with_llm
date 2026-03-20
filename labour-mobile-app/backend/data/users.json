@@ -1,0 +1,34 @@
+[
+  {
+    "id": "test-admin-001",
+    "username": "admin",
+    "passwordHash": "$2b$10$a9ClY0HBQkz1xIdZg.yJeOPeePx4AZnHZvf3bmdtdP.0w4o.70IU2",
+    "role": "admin",
+    "labourId": null,
+    "name": "Test Admin"
+  },
+  {
+    "id": "test-worker-001",
+    "username": "worker",
+    "passwordHash": "$2b$10$a9ClY0HBQkz1xIdZg.yJeOPeePx4AZnHZvf3bmdtdP.0w4o.70IU2",
+    "role": "worker",
+    "labourId": "A101",
+    "name": "Test Worker"
+  },
+  {
+    "id": "test-worker-002",
+    "username": "pratik",
+    "passwordHash": "$2b$10$a9ClY0HBQkz1xIdZg.yJeOPeePx4AZnHZvf3bmdtdP.0w4o.70IU2",
+    "role": "worker",
+    "labourId": "A234",
+    "name": "Pratik sharma"
+  },
+  {
+    "id": "test-worker-003",
+    "username": "testworker",
+    "passwordHash": "$2b$10$a9ClY0HBQkz1xIdZg.yJeOPeePx4AZnHZvf3bmdtdP.0w4o.70IU2",
+    "role": "worker",
+    "labourId": "A235",
+    "name": "Test Worker"
+  }
+]

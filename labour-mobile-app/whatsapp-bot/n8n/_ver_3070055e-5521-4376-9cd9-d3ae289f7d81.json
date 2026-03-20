@@ -1,0 +1,266 @@
+[
+  {
+    "updatedAt": "2026-03-15T12:05:08.959Z",
+    "createdAt": "2026-03-15T08:19:45.356Z",
+    "id": "laRL9ZOfqGTp1gvO",
+    "name": "BuildEx WhatsApp (Ollama Gemma 2B)",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "buildex-whatsapp",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "19c5fcc4-5a1e-4ab8-a0ff-3714d2942062",
+        "name": "Incoming WhatsApp",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          2032,
+          784
+        ],
+        "webhookId": "f5a6edd0-cb60-4f1d-bd36-965ec7d61541"
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "string": [
+              {
+                "name": "phoneNumber",
+                "value": "={{$json[\"body\"][\"phoneNumber\"]}}"
+              },
+              {
+                "name": "question",
+                "value": "={{$json[\"body\"][\"question\"]}}"
+              },
+              {
+                "name": "name",
+                "value": "={{$json[\"body\"][\"name\"] || \"Worker\"}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "8a7fad78-80ee-4bc4-92b7-512ae09dd75a",
+        "name": "Set Input",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          2304,
+          784
+        ]
+      },
+      {
+        "parameters": {
+          "url": "={{($env.BACKEND_URL || \"http://127.0.0.1:5000\") + \"/api/public/worker-context-by-phone/\" + $json[\"phoneNumber\"]}}",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "secret",
+                "value": "WHATSAPP_BOT_SECRET"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "fe5fa320-e0fe-4b66-a92b-b46919595916",
+        "name": "Get Context",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4,
+        "position": [
+          2560,
+          944
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "mergeByPosition",
+          "options": {}
+        },
+        "id": "158e4585-6f76-47ea-a131-fbc2234e6c5a",
+        "name": "Merge Input + Context",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 2,
+        "position": [
+          2784,
+          784
+        ]
+      },
+      {
+        "parameters": {},
+        "id": "c30293a0-b4ec-4cbd-b61a-d65efc713cec",
+        "name": "Build Prompt",
+        "type": "n8n-nodes-base.function",
+        "typeVersion": 2,
+        "position": [
+          2992,
+          784
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{$env.OLLAMA_URL || \"http://127.0.0.1:11434/api/generate\"}}",
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "model",
+                "value": "gemma2:2b"
+              },
+              {
+                "name": "prompt",
+                "value": "={{$json.prompt}}"
+              },
+              {
+                "name": "stream",
+                "value": false
+              },
+              {
+                "name": "options",
+                "value": "={\"num_predict\": 60, \"temperature\": 0.4}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "a2170cdd-e9dc-46a1-ba3b-9dd6d3fd2be5",
+        "name": "Ollama (Gemma 2B)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4,
+        "position": [
+          3216,
+          784
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "string": [
+              {
+                "name": "answer",
+                "value": "={{$json[\"response\"] || \"Maaf kijiye, abhi system busy hai.\"}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "25b0fc04-48fb-42de-93b5-c081847931bd",
+        "name": "Set Answer",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          3440,
+          784
+        ]
+      },
+      {
+        "parameters": {},
+        "id": "34652873-7aca-43cf-8946-79656e0bd9f5",
+        "name": "Respond",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 2,
+        "position": [
+          3664,
+          784
+        ]
+      }
+    ],
+    "connections": {
+      "Incoming WhatsApp": {
+        "main": [
+          [
+            {
+              "node": "Set Input",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Set Input": {
+        "main": [
+          [
+            {
+              "node": "Get Context",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Merge Input + Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Context": {
+        "main": [
+          [
+            {
+              "node": "Merge Input + Context",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Ollama (Gemma 2B)": {
+        "main": [
+          [
+            {
+              "node": "Set Answer",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": false,
+      "timeSavedMode": "fixed",
+      "callerPolicy": "workflowsFromSameOwner"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "versionId": "3070055e-5521-4376-9cd9-d3ae289f7d81",
+    "activeVersionId": "ee30c936-a6eb-4f4a-85ba-9771622a1f84",
+    "versionCounter": 159,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-03-15T08:19:45.359Z",
+        "createdAt": "2026-03-15T08:19:45.359Z",
+        "role": "workflow:owner",
+        "workflowId": "laRL9ZOfqGTp1gvO",
+        "projectId": "xeW55UZE10SX5ocb",
+        "project": {
+          "updatedAt": "2026-03-13T14:37:44.651Z",
+          "createdAt": "2026-03-13T14:32:29.386Z",
+          "id": "xeW55UZE10SX5ocb",
+          "name": "Shivang Tiwari <tiwarishivang40@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "creatorId": "c7b3de7c-13fa-4dde-8e21-a984a5dcf2bf"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": "Version 3070055e",
+      "description": ""
+    }
+  }
+]

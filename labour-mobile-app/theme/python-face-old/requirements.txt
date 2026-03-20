@@ -1,0 +1,7 @@
+# Core CV library - use contrib for LBPHFaceRecognizer
+# DO NOT install both opencv-python and opencv-contrib-python - they conflict!
+opencv-contrib-python>=4.8.0
+numpy>=1.24.0
+requests>=2.31.0
+ultralytics>=8.2.0
+playsound==1.2.2

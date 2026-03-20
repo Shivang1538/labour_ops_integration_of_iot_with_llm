@@ -1,0 +1,219 @@
+{
+  "name": "BuildEx WhatsApp (Ollama Gemma 2B)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "buildex-whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1b84b539-ef45-4c89-b443-5a4e987f6d2e",
+      "name": "Incoming WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "phoneNumber",
+              "value": "={{$json.body.phoneNumber || $json.phoneNumber || ''}}"
+            },
+            {
+              "name": "question",
+              "value": "={{$json.body.question || $json.question || ''}}"
+            },
+            {
+              "name": "name",
+              "value": "={{$json.body.name || $json.name || 'Worker'}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8899d7dd-8ffc-4ede-9ef3-4efec5e92d0a",
+      "name": "Set Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        460,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{'http://127.0.0.1:5000/api/public/worker-context-by-phone/' + $node['Set Input'].json.phoneNumber + '?secret=WHATSAPP_BOT_SECRET'}}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "8e8cb878-85d9-4a7a-ac5a-b872cb7d6afa",
+      "name": "Fetch Worker Context",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        700,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "prompt",
+              "value": "={{ (() => { const name = $node['Set Input'].json.name || 'Worker'; const question = $node['Set Input'].json.question || ''; const ctx = $json.context || $json || {}; return `You are BuildEx Saathi, a warm WhatsApp assistant for workers.\\nWorker name: ${name}\\nQuestion: ${question}\\nContext JSON: ${JSON.stringify(ctx)}\\nStyle Rules:\\n- Reply in simple Hindi written in Devanagari script.\\n- Keep max 2 short lines.\\n- Be respectful and encouraging.\\n- No scolding or rude tone.\\n- No markdown, bullets, or code.\\n- No translation text in brackets.\\nIf data is missing, politely say data abhi uplabdh nahi hai and ask to retry.`; })() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a737b86-3e80-4f94-a196-357873d929ec",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        940,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'gemma2:2b', prompt: $json.prompt, stream: false, options: { num_ctx: 512, num_predict: 64, temperature: 0.2 } } }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "f345fcae-fef0-4ca7-a73d-b4d5ee2a6ed8",
+      "name": "Ollama LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1180,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "answer",
+              "value": "={{ (() => { const busy = 'Maaf kijiye, abhi system busy hai. Thodi der baad try karein.'; const q = String($node['Set Input'].json.question || '').toLowerCase(); const name = String($node['Set Input'].json.name || 'Worker').trim(); const ctx = $node['Fetch Worker Context'].json.context || {}; const today = ctx.today || {}; const week = ctx.thisWeek || {}; const isAttendance = q.includes('haazri') || q.includes('hazri') || q.includes('hajri') || q.includes('attendance'); const isSalary = q.includes('paisa') || q.includes('salary') || q.includes('kamai') || q.includes('pagar') || q.includes('earn'); if (isAttendance && typeof today.isPresent === 'boolean') { if (today.isPresent) { const line2 = today.hours ? `Aaj ${today.hours} ghante ka record hai.` : 'Shabash, kaam regular rakhiye.'; return `${name} ji, aaj aapki haazri lag chuki hai. ${line2}`; } return `${name} ji, aaj abhi haazri record nahi hui hai. Agar site par hain to supervisor se check karwa lijiye.`; } if (isSalary && (week.totalEarnings !== undefined || week.totalHours !== undefined || week.daysWorked !== undefined)) { const amt = week.totalEarnings ?? 0; const hrs = week.totalHours ?? '-'; const days = week.daysWorked ?? '-'; return `${name} ji, is hafte aapki kamai Rs ${amt} hai. Hours ${hrs}, days worked ${days}.`; } let text = String($json.response || ($json.message && $json.message.content) || '').trim(); if (!text) return busy; if (text.includes('This is a great start') || text.includes('$node[') || text.includes('Understanding the Code') || text.includes('Improved Code')) { return 'Sahi jawab generate nahi ho paya. Kripya dobara sawal bhejein.'; } if (text.toLowerCase().includes('kyu itna der')) { return `${name} ji, aaj abhi haazri record nahi hui hai. Agar site par hain to supervisor se check karwa lijiye.`; } text = text.split('\\n').map(s => s.trim()).filter(Boolean).slice(0, 2).join(' '); return text || busy; })() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "68c0f4bb-7ac4-4af0-886c-7b53efd26db4",
+      "name": "Set Answer",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "4061ef92-878e-4b53-a4da-130ce7ef1832",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Incoming WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Set Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Input": {
+      "main": [
+        [
+          {
+            "node": "Fetch Worker Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Worker Context": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Ollama LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama LLM": {
+      "main": [
+        [
+          {
+            "node": "Set Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Answer": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

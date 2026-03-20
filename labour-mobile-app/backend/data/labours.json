@@ -1,0 +1,16 @@
+[
+  {
+    "labourId": "A234",
+    "name": "Pratik sharma",
+    "skill": "Carpenter",
+    "hourlyRate": 100,
+    "phoneNumber": "9891743961"
+  },
+  {
+    "labourId": "A235",
+    "name": "Test Worker",
+    "skill": "Electrician",
+    "hourlyRate": 150,
+    "phoneNumber": "127513317625978"
+  }
+]

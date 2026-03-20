@@ -1,0 +1,149 @@
+[
+  {
+    "updatedAt": "2026-03-15T12:05:08.959Z",
+    "createdAt": "2026-03-15T08:19:45.356Z",
+    "id": "laRL9ZOfqGTp1gvO",
+    "name": "BuildEx WhatsApp (Ollama Gemma 2B)",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "labour-ai-assistant",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "873c4721-c857-4df4-b7c9-2c96c490dd04",
+        "name": "Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 1.1,
+        "position": [
+          1232,
+          880
+        ],
+        "webhookId": "labour-ai-assistant"
+      },
+      {
+        "parameters": {
+          "url": "=http://127.0.0.1:5000/api/public/worker-context-by-phone/{{ $json.body.phoneNumber }}?secret=WHATSAPP_BOT_SECRET",
+          "options": {}
+        },
+        "id": "fd749e97-3cc0-4842-98c9-eeee58ae7036",
+        "name": "Fetch Worker Context",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.1,
+        "position": [
+          1440,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://127.0.0.1:11434/api/generate",
+          "sendBody": true,
+          "specifyBody": "={{ \nJSON.stringify({\n  \"model\": \"gemma2:2b\",\n  \"prompt\": \"Aap BuildEx Saathi ho. Sawaal: \" + ($node[\"Webhook\"]?.json?.body?.question || \"Hi\") + \"\\nContext: \" + JSON.stringify($json.context || {}) + \"\\nRules: Simple Hinglish, 1-2 lines only.\",\n  \"stream\": false,\n  \"options\": {\n    \"num_predict\": 70\n  }\n})\n}}\n  }\n})}}",
+          "bodyParameters": {
+            "parameters": [
+              {}
+            ]
+          },
+          "options": {}
+        },
+        "id": "4f352b81-1ecb-4f9c-a09c-2afd3b455d26",
+        "name": "Ollama LLM",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.1,
+        "position": [
+          1632,
+          880
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"answer\": \"{{ $json.response || 'System offline' }}\"\n}",
+          "options": {}
+        },
+        "id": "312a0235-9922-42e1-9fe7-c38ea645c8a1",
+        "name": "Respond to Webhook",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1,
+        "position": [
+          1888,
+          880
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Fetch Worker Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fetch Worker Context": {
+        "main": [
+          []
+        ]
+      },
+      "Ollama LLM": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": false,
+      "timeSavedMode": "fixed",
+      "callerPolicy": "workflowsFromSameOwner"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "versionId": "a7b2e535-9463-4c16-bf01-2c073a6e41c4",
+    "activeVersionId": "ee30c936-a6eb-4f4a-85ba-9771622a1f84",
+    "versionCounter": 159,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-03-15T08:19:45.359Z",
+        "createdAt": "2026-03-15T08:19:45.359Z",
+        "role": "workflow:owner",
+        "workflowId": "laRL9ZOfqGTp1gvO",
+        "projectId": "xeW55UZE10SX5ocb",
+        "project": {
+          "updatedAt": "2026-03-13T14:37:44.651Z",
+          "createdAt": "2026-03-13T14:32:29.386Z",
+          "id": "xeW55UZE10SX5ocb",
+          "name": "Shivang Tiwari <tiwarishivang40@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "creatorId": "c7b3de7c-13fa-4dde-8e21-a984a5dcf2bf"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": "Version a7b2e535",
+      "description": ""
+    }
+  }
+]

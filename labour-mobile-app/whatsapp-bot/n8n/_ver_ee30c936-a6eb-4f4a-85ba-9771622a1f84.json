@@ -1,0 +1,234 @@
+[
+  {
+    "updatedAt": "2026-03-15T12:05:08.959Z",
+    "createdAt": "2026-03-15T08:19:45.356Z",
+    "id": "laRL9ZOfqGTp1gvO",
+    "name": "BuildEx WhatsApp (Ollama Gemma 2B)",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "buildex-whatsapp",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "90580c77-e746-4822-a78c-07de75456bc3",
+        "name": "Incoming WhatsApp",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          1664,
+          -240
+        ],
+        "webhookId": "52b96798-74bf-4c7d-b1a5-2ffe6dc98aca"
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "string": [
+              {
+                "name": "phoneNumber",
+                "value": "={{$json[\"body\"][\"phoneNumber\"] || $json[\"phoneNumber\"]}}"
+              },
+              {
+                "name": "question",
+                "value": "={{$json[\"body\"][\"question\"] || $json[\"question\"]}}"
+              },
+              {
+                "name": "name",
+                "value": "={{$json[\"body\"][\"name\"] || $json[\"name\"] || \"Worker\"}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "c4ec29f2-6b22-4939-9a56-51ba0ff52624",
+        "name": "Set Input",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          1936,
+          -240
+        ]
+      },
+      {
+        "parameters": {
+          "url": "={{\"http://127.0.0.1:5000/api/public/worker-context-by-phone/\" + $node[\"Set Input\"].json[\"phoneNumber\"] + \"?secret=WHATSAPP_BOT_SECRET\"}}",
+          "options": {}
+        },
+        "id": "4dbb654b-ef0d-4ac9-91e9-af06863f61da",
+        "name": "Get Context",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4,
+        "position": [
+          2192,
+          -240
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "string": [
+              {
+                "name": "prompt",
+                "value": "={{\"You are 'BuildEx Saathi', a friendly AI for Indian construction workers.\\nUser: \" + ($node[\"Set Input\"].json[\"name\"] || \"Worker\") + \"\\n\\nData: \" + JSON.stringify($json[\"context\"] || {}) + \"\\n\\nRules:\\n1. Answer the question using the Data.\\n2. Use very simple Hinglish (Hindi + English).\\n3. Be polite. Use \\\"Aap\\\".\\n4. Keep it very short (1-2 sentences).\\n\\nQuestion: \" + ($node[\"Set Input\"].json[\"question\"] || \"\") + \"\\n\\nResponse:\"}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "9ae88bd0-ea19-44d3-98db-9a4207c994bc",
+        "name": "Build Prompt",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          2416,
+          -240
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://127.0.0.1:11434/api/generate",
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {}
+            ]
+          },
+          "options": {}
+        },
+        "id": "7e369d5e-0a83-42e0-b041-9f6aa70fade6",
+        "name": "Ollama (Gemma 2B)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4,
+        "position": [
+          2624,
+          -240
+        ]
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "string": [
+              {
+                "name": "answer",
+                "value": "={{$json[\"response\"] || \"Maaf kijiye, abhi system busy hai.\"}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "2009ce1e-2cfa-4cb9-a931-13802e93ff35",
+        "name": "Set Answer",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          2848,
+          -240
+        ]
+      }
+    ],
+    "connections": {
+      "Incoming WhatsApp": {
+        "main": [
+          [
+            {
+              "node": "Set Input",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Set Input": {
+        "main": [
+          [
+            {
+              "node": "Get Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Context": {
+        "main": [
+          [
+            {
+              "node": "Build Prompt",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Prompt": {
+        "main": [
+          [
+            {
+              "node": "Ollama (Gemma 2B)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ollama (Gemma 2B)": {
+        "main": [
+          [
+            {
+              "node": "Set Answer",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": false,
+      "timeSavedMode": "fixed",
+      "callerPolicy": "workflowsFromSameOwner"
+    },
+    "staticData": null,
+    "meta": null,
+    "pinData": {},
+    "versionId": "ee30c936-a6eb-4f4a-85ba-9771622a1f84",
+    "activeVersionId": "ee30c936-a6eb-4f4a-85ba-9771622a1f84",
+    "versionCounter": 159,
+    "triggerCount": 1,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-03-15T08:19:45.359Z",
+        "createdAt": "2026-03-15T08:19:45.359Z",
+        "role": "workflow:owner",
+        "workflowId": "laRL9ZOfqGTp1gvO",
+        "projectId": "xeW55UZE10SX5ocb",
+        "project": {
+          "updatedAt": "2026-03-13T14:37:44.651Z",
+          "createdAt": "2026-03-13T14:32:29.386Z",
+          "id": "xeW55UZE10SX5ocb",
+          "name": "Shivang Tiwari <tiwarishivang40@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "creatorId": "c7b3de7c-13fa-4dde-8e21-a984a5dcf2bf"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": "Version ee30c936",
+      "description": ""
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "792d5316-f16a-4faa-80c6-2a8a687c2f02",
+    "labourId": "A111",
+    "name": "Raju",
+    "date": "2026-03-12",
+    "inTime": "22:26:01",
+    "outTime": "22:34:49",
+    "durationMinutes": 9,
+    "hourlyRate": 140,
+    "payAmount": 21
+  },
+  {
+    "id": "23e5f385-8ac9-4ca8-b6c6-fe3cc0b04f3d",
+    "labourId": "A111",
+    "name": "Raju",
+    "date": "2026-03-13",
+    "inTime": "14:22:35",
+    "outTime": "14:35:56",
+    "durationMinutes": 13,
+    "hourlyRate": 140,
+    "payAmount": 30
+  },
+  {
+    "id": "95853f95-bdf1-42fa-8641-0531387ef008",
+    "labourId": "A234",
+    "name": "Pratik sharma",
+    "date": "2026-03-13",
+    "inTime": "14:36:54",
+    "outTime": "19:26:18",
+    "durationMinutes": 289,
+    "hourlyRate": 100,
+    "payAmount": 482
+  }
+]
