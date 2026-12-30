@@ -6,6 +6,8 @@
 [![React Native](https://img.shields.io/badge/React%20Native-Latest-61dafb.svg)](https://reactnative.dev/)
 [![Status](https://img.shields.io/badge/Status-Under%20Deployment-orange.svg)](#deployment-checklist)
 
+Published and maintained by [Shivang Tiwari (@Shivang1538)](https://github.com/Shivang1538).
+
 ## 📋 Overview
 
 **BuildEx** is a comprehensive labour management system designed for construction sites and industrial environments. It combines cutting-edge AI/ML technology with mobile-first design to provide real-time attendance tracking, worker management, and intelligent automation through WhatsApp integration.
