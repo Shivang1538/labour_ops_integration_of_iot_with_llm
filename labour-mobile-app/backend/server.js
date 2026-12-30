@@ -915,11 +915,12 @@ async function getWorkerContext(labourId) {
   const today = new Date().toISOString().split('T')[0];
   const todayRecord = workerRecords.find(r => r.date === today);
   
-  // Calculate this week's stats
-  const oneWeekAgo = new Date();
-  oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-  const weekRecords = workerRecords.filter(r => new Date(r.date) >= oneWeekAgo);
-  
+  // Seven calendar dates ending today, consistent with the UTC date above.
+  const firstDay = new Date(today);
+  firstDay.setUTCDate(firstDay.getUTCDate() - 6);
+  const startDate = firstDay.toISOString().slice(0, 10);
+  const weekRecords = workerRecords.filter(r => r.date >= startDate && r.date <= today);
+
   const weeklyEarnings = weekRecords.reduce((sum, r) => sum + (r.payAmount || 0), 0);
   const weeklyHours = weekRecords.reduce((sum, r) => sum + (r.durationMinutes || 0), 0) / 60;
 
@@ -944,7 +945,7 @@ async function getWorkerContext(labourId) {
     thisWeek: {
       totalEarnings: weeklyEarnings,
       totalHours: weeklyHours.toFixed(1),
-      daysWorked: weekRecords.length
+      daysWorked: new Set(weekRecords.map(r => r.date)).size
     },
     announcements: "Site safety meeting tomorrow at 8:00 AM. Please wear your helmet at all times."
   };
